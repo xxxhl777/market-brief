@@ -114,6 +114,22 @@ market-brief/
 3. **只用公开接口**：全部数据源都不需要付费 key，便于复现。
 4. **凭据不入库**：`secrets.json` 已加入 `.gitignore`，Actions 使用 Repository Secrets。
 
+## 怎么加功能
+
+| 想加什么 | 改哪里 |
+|---|---|
+| 新增板块 / 关键词 | `sectors.py` 的 `SECTORS` 字典加一行 |
+| 新增币种 | `crypto.py` 的 `COINS` 列表 |
+| 新增快讯源 | `sources.py` 新增 `fetch_xxx()`，在 `fetch_all()` 里挂上 |
+| 摘要风格 / 输出格式 | `llm.py` 的 `SYSTEM` 与 `_payload()`；微信排版在 `compose.py` 的 `render_wechat()` |
+| 推送渠道（企业微信 / 邮件） | `push.py` |
+| 每天推送时间 | `.github/workflows/brief.yml` 里的 cron（UTC，北京时间 -8 小时） |
+
+流程：改代码 → 本地测试（`python main.py --hours 6 --quiet --no-llm`）→ `git add . && git commit -m "..." && git push`。
+推上去之后，GitHub Actions 下一次定时运行会自动用新代码；也可以去 Actions 手动 Run workflow 立即验证。
+
+> 新增密钥时：不要写进 `config.json`，在仓库 Settings → Secrets → Actions 里加；代码里通过 `creds.load()` 或环境变量读取。
+
 ## 样例
 
 见 [docs/sample_wechat.txt](docs/sample_wechat.txt) 和 [docs/sample_brief.md](docs/sample_brief.md)。
