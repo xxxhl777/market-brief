@@ -114,6 +114,39 @@ market-brief/
 3. **只用公开接口**：全部数据源都不需要付费 key，便于复现。
 4. **凭据不入库**：`secrets.json` 已加入 `.gitignore`，Actions 使用 Repository Secrets。
 
+## 给别人用（Fork 或直接跑）
+
+### 方式 A：GitHub 上 Fork，云端跑（零本地配置、电脑关机也发）
+
+1. 打开仓库，点右上角 **Fork**，用自己的 GitHub 账号建一份副本
+2. 在自己 fork 的仓库里点 **Settings → Secrets and variables → Actions → New repository secret**
+   添加两条自己的密钥：
+   - `DEEPSEEK_API_KEY`（DeepSeek 平台申请的 API key）
+   - `SERVERCHAN_KEY`（[Server酱](https://sct.ftqq.com) 微信扫码后获得的 SendKey）
+3. 打开 **Actions** 标签页；如果是 fork，GitHub 可能会提示先 **Enable Actions** 并确认
+4. 点 **market-brief → Run workflow** 手动跑一次验证
+5. 之后周一到周五北京时间 08:45 / 15:35 / 21:30 自动运行
+
+> 密钥要用自己的，不要用别人的；fork 后定时任务如果没跑，检查 Actions 是否启用、密钥名字是否拼对。
+> 公开仓库 60 天无活动 GitHub 会自动停用定时任务，提交一次代码或重新启用即可。
+
+### 方式 B：下载到本地跑
+
+```bash
+git clone https://github.com/xxxhl777/market-brief.git
+cd market-brief
+python main.py --hours 12 --quiet
+```
+
+需要 Python 3.11+。推送微信需要自己配置 `secrets.json`（参考 `secrets.json.example`），
+并确认 `config.json` 里 `"channel": "serverchan"`。
+
+### 费用和限额
+
+- 数据源全部是免费公开接口，不需要付费
+- DeepSeek 每次约 3000 输入 token + 800 输出 token，按量计费，每天三次花不了多少钱
+- Server酱免费版每天 5 条消息，本项目每天 3 条，正好够用
+
 ## 怎么加功能
 
 | 想加什么 | 改哪里 |
