@@ -1,0 +1,23 @@
+{
+  "push": {
+    "channel": "serverchan",
+    "serverchan_key": "",
+    "wecom_webhook": ""
+  },
+  "schedule": {
+    "comment": "交易日 15:35 / 21:30 / 次日 08:45",
+    "after_close_at": "15:35",
+    "evening_at": "21:30",
+    "premarket_at": "08:45"
+  },
+  "thresholds": {
+    "must_see_score": 5,
+    "max_items": 12
+  },
+  "use_watchlist": false,
+  "watchlist": [],
+  "crypto": {
+    "enabled": true,
+    "symbols": ["BTC", "ETH", "SOL", "BNB", "XRP"]
+  }
+}

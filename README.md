@@ -1,0 +1,123 @@
+# market-brief
+
+每天早晚自动抓取**全球财经快讯 + 币圈行情**，去重、按 A 股板块打标打分，再用大模型写成“能在一分钟读完”的推送，通过 Server酱 发到微信。
+
+> 个人研究项目，仅供学习交流，不构成任何投资建议。
+
+## 特点
+
+- **板块全覆盖**：31 个 A 股板块词表 + 龙头股映射，不依赖任何自选股/持仓过滤。
+- **多源快讯**：新浪财经 7×24、华尔街见闻、金十数据，自动去重、合并同题。
+- **币圈**：BTC/ETH/SOL/BNB/XRP 24h 行情、恐慌贪婪指数、加密快讯（中文快讯 + 海外 RSS）。
+- **大模型摘要**：DeepSeek 输出“三句话 + 板块影响”，每条给出利多/利空/中性判断。
+- **数字核对**：模型输出里的每个数字都回源文核对，找不到会在推文里标注，防止编造。
+- **定时推送**：工作日本地计划任务或 GitHub Actions，推到微信（Server酱）。
+
+## 数据源
+
+| 来源 | 用途 |
+|---|---|
+| 新浪财经 7×24、华尔街见闻、金十数据 | 财经快讯（免费公开接口） |
+| Binance / OKX | 币圈行情（互相备份） |
+| alternative.me | 恐惧贪婪指数 |
+| Cointelegraph / The Block RSS | 海外加密头条 |
+| 腾讯行情 | A 股交易日判断（可选） |
+| DeepSeek | 摘要 |
+| Server酱 | 微信推送 |
+
+## 快速开始
+
+要求 Python 3.11+，**核心链路只用标准库**，无需额外依赖。
+
+```bash
+git clone https://github.com/<your-name>/market-brief.git
+cd market-brief
+
+# 1) 配置凭据（二选一）
+#    方法 A：复制 secrets.json.example 为 secrets.json 并填写
+#    方法 B：设置环境变量 DEEPSEEK_API_KEY / SERVERCHAN_KEY
+
+# 2) 本地生成（只写文件，不推送）
+python main.py --hours 12 --quiet
+
+# 3) 生成并推送微信
+python main.py --hours 12 --push --quiet
+
+# 4) 单独看币圈
+python crypto.py
+```
+
+输出在 `out/`：
+
+- `brief_yyyyMMdd_HHmm.md`：完整版（Markdown）
+- `wechat_yyyyMMdd_HHmm.txt`：微信精简版
+
+## 定时运行
+
+### 方式一：Windows 计划任务（本机）
+
+三个时点：
+
+| 任务 | 时间 | 覆盖 |
+|---|---|---|
+| close | 15:35 | A 股收盘 |
+| evening | 21:30 | 欧洲收盘 + 美股盘前 |
+| premarket | 08:45 | 整夜行情 + 盘前 |
+
+```powershell
+python runner.py close      # 或 evening / premarket
+```
+
+`runner.py` 会读取 `state.json` 自动计算本次要抓的时间窗，非交易日跳过，`.lock` 带 PID 存活检测（进程被杀后不会卡死）。
+
+### 方式二：GitHub Actions（云端）
+
+仓库自带 `.github/workflows/brief.yml`，周一到周五自动运行（时间已换算为 UTC）：
+
+| 北京时间 | cron (UTC) |
+|---|---|
+| 08:45 | `45 0 * * 1-5` |
+| 15:35 | `35 7 * * 1-5` |
+| 21:30 | `30 13 * * 1-5` |
+
+在仓库 **Settings → Secrets and variables → Actions** 里新增：
+
+- `DEEPSEEK_API_KEY`
+- `SERVERCHAN_KEY`
+
+也可以手动触发：**Actions → market-brief → Run workflow**。
+
+> 注意：GitHub 对公开仓库 60 天无活动会自动停用定时工作流，需要重新启用或提交一次代码。
+
+## 目录结构
+
+```
+market-brief/
+├── main.py           # 入口：抓取 → 打分 → 摘要 → 渲染 → 推送
+├── sources.py        # 新浪 / 见闻 / 金十 快讯采集
+├── sectors.py        # 31 个板块词表 + 龙头股映射
+├── crypto.py         # 币圈行情、恐惧贪婪指数、RSS 快讯
+├── compose.py        # 去重、打分、Markdown/微信渲染
+├── llm.py            # DeepSeek 摘要 + 数字校验
+├── push.py           # 推送适配（Server酱 / 企业微信）
+├── creds.py          # 凭据读取（secrets.json 或环境变量）
+├── runner.py         # 定时入口（时间窗、交易日、锁）
+├── config.json       # 非敏感配置
+├── docs/             # 示例输出
+└── .github/workflows/brief.yml
+```
+
+## 设计取舍
+
+1. **不做自选股过滤**：重要性由事件本身决定，覆盖全市场；自选股容易让没买的板块被漏掉。
+2. **数字回源核对**：模型输出里出现的数字必须能在原始快讯中找到，否则在推文里标注 `⚠️ 数字核对`（金融场景里编造数字比漏写更糟）。
+3. **只用公开接口**：全部数据源都不需要付费 key，便于复现。
+4. **凭据不入库**：`secrets.json` 已加入 `.gitignore`，Actions 使用 Repository Secrets。
+
+## 样例
+
+见 [docs/sample_wechat.txt](docs/sample_wechat.txt) 和 [docs/sample_brief.md](docs/sample_brief.md)。
+
+## 许可
+
+[MIT](LICENSE)

@@ -1,0 +1,28 @@
+# 凭据
+secrets.json
+
+# 运行时状态
+state.json
+.lock
+out/
+*.log
+
+# Python
+__pycache__/
+*.pycr[0-9]
+*.pyo
+*.pyd
+.venv/
+venv/
+.pytest_cache/
+
+# 个人数据
+持仓.*
+Table.*
+*.xls
+*.xlsx
+*.csv
+
+# 系统
+Thumbs.db
+.DS_Store
