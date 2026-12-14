@@ -116,6 +116,12 @@ market-brief/
 
 ## 给别人用（Fork 或直接跑）
 
+> **关于 Server酱**：这是方糖社的第三方服务，每个人都要用**自己的微信**扫码登录
+> [sct.ftqq.com](https://sct.ftqq.com) 获取自己的 SendKey，然后把 SendKey 填进自己仓库的
+> `SERVERCHAN_KEY`。免费版每天 5 条，本项目的频率（3 条/天）够用。
+> 不想用微信推送也可以：项目默认仍会生成 `out/*.md` 和 `out/*.txt`；也可以换企业微信机器人
+> （`push.py` 已支持 `wecom`）或自己扩展邮件/Telegram 等渠道。
+
 ### 方式 A：GitHub 上 Fork，云端跑（零本地配置、电脑关机也发）
 
 1. 打开仓库，点右上角 **Fork**，用自己的 GitHub 账号建一份副本
