@@ -7,11 +7,18 @@ on:
     - cron: '35 7 * * 1-5'   # 15:35 CST
     - cron: '30 13 * * 1-5'  # 21:30 CST
   workflow_dispatch:
+    inputs:
+      hours:
+        description: 'How many hours to look back (manual run)'
+        required: false
+        default: '12'
 
 jobs:
   brief:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
@@ -23,4 +30,6 @@ jobs:
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
-        run: python main.py --hours 12 --push --quiet
+          # 盘前看整夜(12h)、收盘看当日(7h)、晚间看6h
+          HOURS: ${{ inputs.hours || (github.event.schedule == '45 0 * * 1-5' && '12' || github.event.schedule == '35 7 * * 1-5' && '7' || '6') }}
+        run: python main.py --hours "$HOURS" --push --quiet
